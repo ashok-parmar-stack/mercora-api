@@ -82,14 +82,14 @@ export class CreateBusinessUseCase {
     }
     const primaryContact = contacts.find((c) => c.isPrimary) || contacts[0];
 
-    const pincode = dto.pincode || "380001";
-    const phone = dto.phone || primaryContact?.phone || "+91 98765 00000";
-    const email = dto.email || primaryContact?.email || `info@${slug}.example.com`;
-    const website = dto.website || `www.${slug}.com`;
-    const address = dto.address || `${dto.city}, ${dto.state}`;
-    const gstin = dto.gstin || "24AAAAA0000A1Z5";
-    const pan = dto.pan || (gstin.length === 15 ? gstin.slice(2, 12) : "");
-    const cin = dto.cin || "U00000GJ2025PTC000000";
+    const pincode = dto.pincode?.trim() || "";
+    const phone = dto.phone?.trim() || primaryContact?.phone?.trim() || "";
+    const email = dto.email?.trim() || primaryContact?.email?.trim() || "";
+    const website = dto.website?.trim() || "";
+    const address = dto.address?.trim() || [dto.city, dto.state].filter(Boolean).join(", ");
+    const gstin = dto.gstin?.trim() || "";
+    const pan = dto.pan?.trim() || (gstin.length === 15 ? gstin.slice(2, 12) : "");
+    const cin = dto.cin?.trim() || "";
     const id = dto.id || `biz-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
     const products = dto.products || [];
 

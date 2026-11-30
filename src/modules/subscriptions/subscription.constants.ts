@@ -153,9 +153,11 @@ export function buildSystemFeatureGroups(
   const accessLabel =
     days >= 360
       ? `${days} Days Annual Validity`
-      : days >= 85 && days <= 95
-        ? `${days} Days Quarterly Validity`
-        : `${days} Days Access Period`;
+      : days >= 175 && days <= 190
+        ? `${days} Days 6-Month Validity`
+        : days >= 85 && days <= 95
+          ? `${days} Days Quarterly Validity`
+          : `${days} Days Access Period`;
 
   return [
     {
@@ -242,13 +244,13 @@ export interface PlanSnapshot {
 }
 
 export const DEFAULT_FREE_PLAN_LIMITS: PlanLimits = {
-  maxBusinessListings: 1,
-  maxProducts: 5,
-  maxEnquiriesPerMonth: 15,
-  maxContacts: 2,
+  maxBusinessListings: 0,
+  maxProducts: 0,
+  maxEnquiriesPerMonth: 0,
+  maxContacts: 0,
   featuredListing: false,
   verifiedPriority: false,
-  leadInboxAccess: true,
+  leadInboxAccess: false,
   analyticsAccess: false,
   prioritySupport: false,
 };
@@ -267,67 +269,34 @@ export const SUBSCRIPTION_EMAIL_TEMPLATES = {
 
 export const INITIAL_SUBSCRIPTION_PLANS = [
   {
-    code: 'STARTER_MONTHLY',
-    name: 'Starter Plan',
+    code: 'GROWTH_SIX_MONTHS',
+    name: 'Growth Plan',
     description:
-      'Essential B2B directory presence, product showcase, and RFQ lead capture for growing suppliers.',
-    label: 'Starter',
-    isPopular: false,
-    originalPriceMinor: 149900, // ₹1,499 MRP
-    priceMinor: 99900, // ₹999.00 + GST
+      'High-volume multi-branch storefront presence, expanded product catalog, and accelerated buyer RFQ pipeline.',
+    label: 'Most Popular',
+    isPopular: true,
+    originalPriceMinor: 599900, // ₹5,999 MRP
+    priceMinor: 449900, // ₹4,499.00 + GST
     currency: 'INR',
-    billingInterval: BillingInterval.MONTHLY,
-    durationDays: 30,
+    billingInterval: BillingInterval.SIX_MONTHS,
+    durationDays: 180,
     gstRateBps: 1800,
     isActive: true,
     displayOrder: 1,
     features: [
-      'Up to 2 business directory listings',
-      'Up to 20 product catalog entries per business',
-      'Up to 50 buyer RFQ enquiries per month',
-      'Up to 4 role-based contact channels',
-      'GST-compliant digital tax invoices',
-    ],
-    limits: {
-      maxBusinessListings: 2,
-      maxProducts: 20,
-      maxEnquiriesPerMonth: 50,
-      maxContacts: 4,
-      featuredListing: false,
-      verifiedPriority: false,
-      leadInboxAccess: true,
-      analyticsAccess: true,
-      prioritySupport: false,
-    } satisfies PlanLimits,
-  },
-  {
-    code: 'PRO_QUARTERLY',
-    name: 'Business Plan',
-    description:
-      'Accelerated lead capture, featured directory placement, and priority verification for active suppliers.',
-    label: 'Most Popular',
-    isPopular: true,
-    originalPriceMinor: 349900, // ₹3,499 MRP
-    priceMinor: 249900, // ₹2,499.00 + GST
-    currency: 'INR',
-    billingInterval: BillingInterval.QUARTERLY,
-    durationDays: 90,
-    gstRateBps: 1800,
-    isActive: true,
-    displayOrder: 2,
-    features: [
-      'Up to 5 business directory listings',
-      'Up to 75 product catalog entries per business',
-      'Up to 300 buyer RFQ enquiries per month',
+      'Up to 10 business directory listings',
+      'Up to 150 product catalog entries per business',
+      'Up to 750 buyer RFQ enquiries per month',
+      'Up to 12 department contact channels',
       'Featured placement in directory highlights',
-      'Priority verification review badge eligibility',
-      'Up to 8 role-based contact channels & analytics',
+      'Priority business verification review queue',
+      'Real-time quota & subscription analytics',
     ],
     limits: {
-      maxBusinessListings: 5,
-      maxProducts: 75,
-      maxEnquiriesPerMonth: 300,
-      maxContacts: 8,
+      maxBusinessListings: 10,
+      maxProducts: 150,
+      maxEnquiriesPerMonth: 750,
+      maxContacts: 12,
       featuredListing: true,
       verifiedPriority: true,
       leadInboxAccess: true,
@@ -349,7 +318,7 @@ export const INITIAL_SUBSCRIPTION_PLANS = [
     durationDays: 365,
     gstRateBps: 1800,
     isActive: true,
-    displayOrder: 3,
+    displayOrder: 2,
     features: [
       'Up to 25 business directory listings',
       'Unlimited product catalog entries',
@@ -375,44 +344,4 @@ export const INITIAL_SUBSCRIPTION_PLANS = [
 export const SYSTEM_PLAN_TEMPLATES = [
   INITIAL_SUBSCRIPTION_PLANS[0],
   INITIAL_SUBSCRIPTION_PLANS[1],
-  {
-    code: 'GROWTH_SIX_MONTHS',
-    name: 'Growth Plan',
-    description:
-      'High-volume multi-branch storefront presence, expanded product catalog, and accelerated buyer RFQ pipeline.',
-    label: 'High Growth',
-    isPopular: false,
-    originalPriceMinor: 599900, // ₹5,999 MRP
-    priceMinor: 449900, // ₹4,499.00 + GST
-    currency: 'INR',
-    billingInterval: BillingInterval.SIX_MONTHS,
-    durationDays: 180,
-    gstRateBps: 1800,
-    isActive: true,
-    displayOrder: 3,
-    features: [
-      'Up to 10 business directory listings',
-      'Up to 150 product catalog entries per business',
-      'Up to 750 buyer RFQ enquiries per month',
-      'Up to 12 department contact channels',
-      'Featured placement in directory highlights',
-      'Priority business verification review queue',
-      'Real-time quota & subscription analytics',
-    ],
-    limits: {
-      maxBusinessListings: 10,
-      maxProducts: 150,
-      maxEnquiriesPerMonth: 750,
-      maxContacts: 12,
-      featuredListing: true,
-      verifiedPriority: true,
-      leadInboxAccess: true,
-      analyticsAccess: true,
-      prioritySupport: false,
-    } satisfies PlanLimits,
-  },
-  {
-    ...INITIAL_SUBSCRIPTION_PLANS[2],
-    displayOrder: 4,
-  },
 ] as const;

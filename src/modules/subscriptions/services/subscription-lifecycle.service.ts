@@ -11,6 +11,7 @@ import { MercoraLogger } from '../../../common/logger';
 import { AuditService } from '../../../common/audit';
 import { RequestContext } from '../../../common/context/request-context';
 import { runInTransaction } from '../../../common/utils/transaction-runner.util';
+import { resolveFrontendUrl } from '../../../common/utils/url.util';
 import { EmailDispatcherService } from '../../email/services/email-dispatcher.service';
 import { BusinessOrmEntity } from '../../businesses/infrastructure/persistence/entities/business-orm.entity';
 import { UserEntity } from '../../../database/entities/user.entity';
@@ -1475,8 +1476,7 @@ export class SubscriptionLifecycleService {
 
     if (!claim.affected) return;
 
-    const frontendUrl =
-      this.configService.get<string>('auth.frontendUrl') || 'http://localhost:9000';
+    const frontendUrl = resolveFrontendUrl(this.configService);
     const commonContext = {
       user_name: ctx.user?.name || ctx.business?.name || 'Business Partner',
       business_name: ctx.business?.name || 'Your Business',
@@ -1611,8 +1611,7 @@ export class SubscriptionLifecycleService {
       ]);
       const to = usr?.email || biz?.email;
       if (to && sub) {
-        const frontendUrl =
-          this.configService.get<string>('auth.frontendUrl') || 'http://localhost:9000';
+        const frontendUrl = resolveFrontendUrl(this.configService);
         this.emailDispatcher.sendAsync({
           to,
           templateCode: SUBSCRIPTION_EMAIL_TEMPLATES.PAYMENT_FAILED,
@@ -1642,8 +1641,7 @@ export class SubscriptionLifecycleService {
     const settings = await this.getPaymentSettings();
     const graceDays = Math.max(0, Number(settings.gracePeriodDays || 0));
     const reminderDays = Math.max(1, Number(settings.expiringReminderDays || 7));
-    const frontendUrl =
-      this.configService.get<string>('auth.frontendUrl') || 'http://localhost:9000';
+    const frontendUrl = resolveFrontendUrl(this.configService);
 
     let movedToPastDue = 0;
     let expiredCount = 0;

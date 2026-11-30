@@ -259,31 +259,31 @@ describe('SubscriptionPlansService (Unit - Section 14A)', () => {
 
   it('generates missing Mercora system plans and syncs modules on existing ones without altering prices', async () => {
     const { service, planRepo, auditService } = setup();
-    const existingStarter = {
-      id: 'p-starter',
-      code: 'STARTER_MONTHLY',
-      name: 'Starter Plan',
-      priceMinor: 88800, // custom admin price must remain untouched
-      durationDays: 30,
+    const existingGrowth = {
+      id: 'p-growth',
+      code: 'GROWTH_SIX_MONTHS',
+      name: 'Growth Plan',
+      priceMinor: 410000, // custom admin price must remain untouched
+      durationDays: 180,
       limits: baseLimits,
       features: [],
       isActive: true,
     };
 
     planRepo.findOne.mockImplementation(async ({ where }: any) =>
-      where?.code === 'STARTER_MONTHLY' ? existingStarter : null,
+      where?.code === 'GROWTH_SIX_MONTHS' ? existingGrowth : null,
     );
-    planRepo.find.mockResolvedValue([existingStarter]);
+    planRepo.find.mockResolvedValue([existingGrowth]);
 
     const res = await service.generateSystemPlans(
-      { codes: ['STARTER_MONTHLY', 'GROWTH_SIX_MONTHS'], syncFeatureGroups: true },
+      { codes: ['GROWTH_SIX_MONTHS', 'ENTERPRISE_YEARLY'], syncFeatureGroups: true },
       'admin-1',
     );
 
     expect(res.createdCount).toBe(1);
     expect(res.updatedCount).toBe(1);
-    expect(existingStarter.priceMinor).toBe(88800);
-    expect(existingStarter.features.length).toBeGreaterThan(0);
+    expect(existingGrowth.priceMinor).toBe(410000);
+    expect(existingGrowth.features.length).toBeGreaterThan(0);
     expect(auditService.log).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'GENERATE_SUBSCRIPTION_SYSTEM_PLANS', userId: 'admin-1' }),
     );

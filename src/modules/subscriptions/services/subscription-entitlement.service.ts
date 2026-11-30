@@ -239,10 +239,10 @@ export class SubscriptionEntitlementService {
       hasActiveSubscription: Boolean(activeSub),
       isInGracePeriod: activeSub?.status === SubscriptionStatus.PAST_DUE,
       subscriptionId: activeSub?.id || null,
-      subscriptionStatus: activeSub?.status || 'FREE',
+      subscriptionStatus: activeSub?.status || 'NONE',
       planId: activeSub?.planId || null,
-      planCode: activeSub?.planSnapshot?.code || 'FREE',
-      planName: activeSub?.planSnapshot?.name || 'Free Tier',
+      planCode: activeSub?.planSnapshot?.code || 'NONE',
+      planName: activeSub?.planSnapshot?.name || 'No Active Plan',
       startsAt: activeSub?.startsAt || null,
       expiresAt: activeSub?.expiresAt || null,
       limits,
@@ -300,10 +300,10 @@ export class SubscriptionEntitlementService {
       hasActiveSubscription: Boolean(activeSub),
       isInGracePeriod: activeSub?.status === SubscriptionStatus.PAST_DUE,
       subscriptionId: activeSub?.id || null,
-      subscriptionStatus: activeSub?.status || 'FREE',
+      subscriptionStatus: activeSub?.status || 'NONE',
       planId: activeSub?.planId || null,
-      planCode: activeSub?.planSnapshot?.code || 'FREE',
-      planName: activeSub?.planSnapshot?.name || 'Free Tier',
+      planCode: activeSub?.planSnapshot?.code || 'NONE',
+      planName: activeSub?.planSnapshot?.name || 'No Active Plan',
       startsAt: activeSub?.startsAt || null,
       expiresAt: activeSub?.expiresAt || null,
       limits,
@@ -343,7 +343,6 @@ export class SubscriptionEntitlementService {
     if (!ownerUserId) return;
 
     const owned = await this.findOwnedBusinesses(ownerUserId, ownerEmail);
-    if (owned.length === 0) return; // First business always allowed
 
     let maxListingsAllowed = DEFAULT_FREE_PLAN_LIMITS.maxBusinessListings;
     const accountSub = await this.findEffectiveSubscription(null, ownerUserId);

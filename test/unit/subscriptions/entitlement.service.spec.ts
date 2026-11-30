@@ -61,9 +61,9 @@ describe('SubscriptionEntitlementService (Unit - Access Enforcement)', () => {
 
     const snapshot = await service.getBusinessEntitlements('biz-free');
     expect(snapshot.hasActiveSubscription).toBe(false);
-    expect(snapshot.planCode).toBe('FREE');
+    expect(snapshot.planCode).toBe('NONE');
     expect(snapshot.limits.featuredListing).toBe(false);
-    expect(snapshot.limits.maxProducts).toBe(5); // default free cap
+    expect(snapshot.limits.maxProducts).toBe(0); // no free tier allowance
   });
 
   it('unlocks paid plan limits while subscription is ACTIVE and revokes if expired', async () => {
