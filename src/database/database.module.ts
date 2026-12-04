@@ -31,6 +31,19 @@ import {
 import { BusinessOrmEntity } from '../modules/businesses/infrastructure/persistence/entities/business-orm.entity';
 import { CategoryOrmEntity } from '../modules/categories/infrastructure/persistence/entities/category.orm-entity';
 import { BusinessCategoryOrmEntity } from '../modules/business-categories/infrastructure/persistence/entities/business-category.orm-entity';
+import {
+  SubscriptionPlanEntity,
+  PlanFeatureEntity,
+  SubscriptionEntity,
+  PaymentEntity,
+  PaymentAttemptEntity,
+  PaymentWebhookEventEntity,
+  InvoiceEntity,
+  RefundEntity,
+  SubscriptionChangeEntity,
+  SubscriptionAuditLogEntity,
+  PaymentSettingsEntity,
+} from '../modules/subscriptions/entities';
 import { PermissionResolverService } from './permission-resolver.service';
 
 const allEntities = [
@@ -62,6 +75,17 @@ const allEntities = [
   EmailVerificationEntity,
   PasswordResetEntity,
   BusinessEnquiryEntity,
+  SubscriptionPlanEntity,
+  PlanFeatureEntity,
+  SubscriptionEntity,
+  PaymentEntity,
+  PaymentAttemptEntity,
+  PaymentWebhookEventEntity,
+  InvoiceEntity,
+  RefundEntity,
+  SubscriptionChangeEntity,
+  SubscriptionAuditLogEntity,
+  PaymentSettingsEntity,
 ];
 
 
@@ -76,6 +100,12 @@ const allEntities = [
         const sslEnabled = config.get<boolean>('database.ssl');
         const synchronize = Boolean(config.get<boolean>('database.synchronize'));
         const logging = Boolean(config.get<boolean>('database.logging'));
+        const poolMax = config.get<number>('database.poolMax') ?? 15;
+        const idleTimeoutMillis = config.get<number>('database.idleTimeoutMillis') ?? 30000;
+        const connectionTimeoutMillis =
+          config.get<number>('database.connectionTimeoutMillis') ?? 5000;
+        const statementTimeoutMs =
+          config.get<number>('database.statementTimeoutMs') ?? 30000;
 
         if (dbType === 'postgres' || dbUrl) {
           return {
@@ -97,6 +127,12 @@ const allEntities = [
             logging,
             extra: {
               timezone: 'UTC',
+              max: poolMax,
+              idleTimeoutMillis,
+              connectionTimeoutMillis,
+              ...(statementTimeoutMs > 0
+                ? { statement_timeout: statementTimeoutMs }
+                : {}),
             },
           };
         }
