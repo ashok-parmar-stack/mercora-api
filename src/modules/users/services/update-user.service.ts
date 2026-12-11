@@ -13,7 +13,7 @@ import {
 } from '../dto';
 import { FindUserService } from './find-user.service';
 import { toSlug, toUniqueSlug } from '../../../common/services/slug.util';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class UpdateUserService {

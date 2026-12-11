@@ -7,7 +7,7 @@ import { AuditService } from '../../../common/audit';
 import { BaseEntityService } from '../../../common/services';
 import { toSlug } from '../../../common/services/slug.util';
 import { CreateUserDto } from '../dto';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class CreateUserService extends BaseEntityService<UserEntity> {

@@ -15,7 +15,7 @@ import {
   DeleteTimestampColumn,
   TimestampColumn,
 } from '../../common/database/date-column.helper';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { StatusEntity } from './status.entity';
 import { RoleEntity } from './role.entity';
 import { CompanyEntity } from './company.entity';
