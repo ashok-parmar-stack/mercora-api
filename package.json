@@ -6,6 +6,7 @@
     "build": "tsc -p tsconfig.json",
     "test": "node -r ts-node/register -r tsconfig-paths/register --test test/*.test.ts",
     "test:unit": "jest --config jest.config.js",
+    "test:unit:log": "node scripts/run-tests-with-log.js",
     "test:int": "jest --config test/jest-int.config.js",
     "test:cov": "jest --config jest.config.js --coverage",
     "build:vercel": "npm run build",

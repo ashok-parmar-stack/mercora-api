@@ -2,6 +2,8 @@ import {
   INestApplication,
   UnprocessableEntityException,
   ValidationPipe,
+  VERSION_NEUTRAL,
+  VersioningType,
 } from '@nestjs/common';
 import type { Express } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -80,8 +82,12 @@ export function configureApp(app: INestApplication): void {
     }),
   );
 
-  // 3. Global route prefix
+  // 3. Global route prefix & opt-in URI API Versioning
   app.setGlobalPrefix('api');
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: VERSION_NEUTRAL,
+  });
 
   // 4. CORS configuration: explicit origin allowlist (never wildcard + credentials in production)
   const configuredCors = (configService.get<string>('corsOrigin') || '').trim();
