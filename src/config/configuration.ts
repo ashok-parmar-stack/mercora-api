@@ -41,6 +41,10 @@ export interface AppConfig {
     ssl?: boolean;
     synchronize: boolean;
     logging: boolean;
+    poolMax: number;
+    idleTimeoutMillis: number;
+    connectionTimeoutMillis: number;
+    statementTimeoutMs: number;
   };
   elasticsearch: {
     enabled: boolean;
@@ -81,6 +85,12 @@ export interface AppConfig {
     forcePathStyle: boolean;
     publicUrl: string;
   };
+  razorpay: {
+    keyId: string;
+    keySecret: string;
+    webhookSecret: string;
+    apiTimeoutMs: number;
+  };
 }
 
 export default (): AppConfig => ({
@@ -101,8 +111,24 @@ export default (): AppConfig => ({
     database: process.env.DB_NAME || process.env.DB_DATABASE || 'mercora_db',
     sqlitePath: process.env.SQLITE_PATH || './mercora.sqlite',
     ssl: process.env.DB_SSL === 'true' || Boolean(process.env.DATABASE_URL?.includes('sslmode=require')),
-    synchronize: process.env.DB_SYNCHRONIZE === 'true',
+    synchronize:
+      process.env.NODE_ENV === 'production'
+        ? false
+        : process.env.DB_SYNCHRONIZE === 'true',
     logging: process.env.DB_LOGGING === 'true',
+    poolMax: Math.max(1, parseInt(process.env.DB_POOL_MAX || '15', 10) || 15),
+    idleTimeoutMillis: Math.max(
+      1000,
+      parseInt(process.env.DB_IDLE_TIMEOUT_MS || '30000', 10) || 30000,
+    ),
+    connectionTimeoutMillis: Math.max(
+      1000,
+      parseInt(process.env.DB_CONNECT_TIMEOUT_MS || '5000', 10) || 5000,
+    ),
+    statementTimeoutMs: Math.max(
+      0,
+      parseInt(process.env.DB_STATEMENT_TIMEOUT_MS || '30000', 10) || 30000,
+    ),
   },
   elasticsearch: {
     enabled: process.env.ELASTICSEARCH_ENABLED === 'true',
@@ -121,7 +147,7 @@ export default (): AppConfig => ({
     jwtRefreshSecret: resolveJwtSecret('JWT_REFRESH_SECRET'),
     accessTokenExpiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN || '15m',
     refreshTokenExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '30d',
-    sessionInactivityHours: parseInt(process.env.SESSION_INACTIVITY_HOURS || '168', 10), // 7 days default
+    sessionInactivityHours: parseInt(process.env.SESSION_INACTIVITY_HOURS || '168', 10),
     frontendUrl: process.env.FRONTEND_URL || 'http://localhost:9000',
   },
   mail: {
@@ -144,5 +170,11 @@ export default (): AppConfig => ({
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
     forcePathStyle: process.env.STORAGE_FORCE_PATH_STYLE !== 'false',
     publicUrl: process.env.NEXT_PUBLIC_STORAGE_URL || '/uploads',
+  },
+  razorpay: {
+    keyId: (process.env.RAZORPAY_KEY_ID || '').trim(),
+    keySecret: (process.env.RAZORPAY_KEY_SECRET || '').trim(),
+    webhookSecret: (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim(),
+    apiTimeoutMs: parseInt(process.env.RAZORPAY_API_TIMEOUT_MS || '15000', 10),
   },
 });

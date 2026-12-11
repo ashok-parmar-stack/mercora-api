@@ -162,54 +162,64 @@ export function resolveCategoryFilterTargets(
     return { categoryIds: [], typeTokens: [] };
   }
 
-  typeTokens.add(raw.toLowerCase());
+  const terms = raw
+    .split(",")
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0 && t.toLowerCase() !== "all");
 
-  const exactMatched = categories.filter(
-    (c) =>
-      c.id.toLowerCase() === raw.toLowerCase() ||
-      c.slug.toLowerCase() === raw.toLowerCase() ||
-      c.code.toLowerCase() === raw.toLowerCase() ||
-      normalizeTaxonomyText(c.name) === norm,
-  );
+  for (const term of terms) {
+    const termNorm = normalizeTaxonomyText(term);
+    if (!termNorm) continue;
 
-  const matched =
-    exactMatched.length > 0
-      ? exactMatched
-      : categories.filter((c) => splitCompoundLabels(c.name).includes(norm));
+    typeTokens.add(term.toLowerCase());
 
-  if (matched.length === 0) {
-    splitCompoundLabels(raw).forEach((t) => {
-      const ownedByStandalone = categories.some(
-        (other) => normalizeTaxonomyText(other.name) === t,
-      );
-      if (!ownedByStandalone) {
-        typeTokens.add(t);
-      }
-    });
-  }
+    const exactMatched = categories.filter(
+      (c) =>
+        c.id.toLowerCase() === term.toLowerCase() ||
+        c.slug.toLowerCase() === term.toLowerCase() ||
+        c.code.toLowerCase() === term.toLowerCase() ||
+        normalizeTaxonomyText(c.name) === termNorm,
+    );
 
-  for (const cat of matched) {
-    categoryIds.add(cat.id);
-    typeTokens.add(cat.name.toLowerCase().trim());
-    typeTokens.add(cat.code.toLowerCase().trim());
-    typeTokens.add(cat.slug.toLowerCase().trim());
+    const matched =
+      exactMatched.length > 0
+        ? exactMatched
+        : categories.filter((c) => splitCompoundLabels(c.name).includes(termNorm));
 
-    // Add child subcategories
-    const children = categories.filter((child) => child.parentId === cat.id);
-    for (const child of children) {
-      categoryIds.add(child.id);
-      typeTokens.add(child.name.toLowerCase().trim());
-      typeTokens.add(child.code.toLowerCase().trim());
-      typeTokens.add(child.slug.toLowerCase().trim());
+    if (matched.length === 0) {
+      splitCompoundLabels(term).forEach((t) => {
+        const ownedByStandalone = categories.some(
+          (other) => normalizeTaxonomyText(other.name) === t,
+        );
+        if (!ownedByStandalone) {
+          typeTokens.add(t);
+        }
+      });
     }
 
-    // Add unambiguous compound tokens (only add split segments if no standalone category owns that exact token)
-    for (const segment of splitCompoundLabels(cat.name)) {
-      const ownedByAnotherStandaloneCat = categories.some(
-        (other) => other.id !== cat.id && normalizeTaxonomyText(other.name) === segment,
-      );
-      if (!ownedByAnotherStandaloneCat) {
-        typeTokens.add(segment);
+    for (const cat of matched) {
+      categoryIds.add(cat.id);
+      typeTokens.add(cat.name.toLowerCase().trim());
+      typeTokens.add(cat.code.toLowerCase().trim());
+      typeTokens.add(cat.slug.toLowerCase().trim());
+
+      // Add child subcategories
+      const children = categories.filter((child) => child.parentId === cat.id);
+      for (const child of children) {
+        categoryIds.add(child.id);
+        typeTokens.add(child.name.toLowerCase().trim());
+        typeTokens.add(child.code.toLowerCase().trim());
+        typeTokens.add(child.slug.toLowerCase().trim());
+      }
+
+      // Add unambiguous compound tokens (only add split segments if no standalone category owns that exact token)
+      for (const segment of splitCompoundLabels(cat.name)) {
+        const ownedByAnotherStandaloneCat = categories.some(
+          (other) => other.id !== cat.id && normalizeTaxonomyText(other.name) === segment,
+        );
+        if (!ownedByAnotherStandaloneCat) {
+          typeTokens.add(segment);
+        }
       }
     }
   }
