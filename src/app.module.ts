@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
 import configuration from './config/configuration';
+import { validateEnv } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
 import { ElasticsearchModule } from './elasticsearch/elasticsearch.module';
 import { HealthModule } from './health/health.module';
@@ -27,6 +28,7 @@ import { BusinessCategoriesModule } from './modules/business-categories/business
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
+      validate: validateEnv,
       envFilePath: ['.env', '.env.local'],
     }),
     DatabaseModule,

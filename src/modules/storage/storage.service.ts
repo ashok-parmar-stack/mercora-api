@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import * as crypto from 'crypto';
 import {
   S3Client,
   PutObjectCommand,
@@ -63,14 +64,40 @@ export class StorageService implements OnModuleInit {
   constructor(private readonly config: ConfigService) { }
 
   onModuleInit() {
-    this.bucket = this.config.get<string>('STORAGE_BUCKET_NAME') || 'assets';
-    this.endpointUrl = this.config.get<string>('AWS_ENDPOINT_URL_S3') || '';
+    const storageConfig = this.config.get<{
+      bucketName?: string;
+      endpointUrl?: string;
+      region?: string;
+      accessKeyId?: string;
+      secretAccessKey?: string;
+      forcePathStyle?: boolean;
+    }>('storage');
 
-    const region = this.config.get<string>('AWS_REGION') || 'us-east-2';
-    const accessKeyId = this.config.get<string>('AWS_ACCESS_KEY_ID') || '';
-    const secretAccessKey = this.config.get<string>('AWS_SECRET_ACCESS_KEY') || '';
+    this.bucket =
+      storageConfig?.bucketName ||
+      this.config.get<string>('STORAGE_BUCKET_NAME') ||
+      'assets';
+    this.endpointUrl =
+      storageConfig?.endpointUrl ||
+      this.config.get<string>('AWS_ENDPOINT_URL_S3') ||
+      '';
+
+    const region =
+      storageConfig?.region ||
+      this.config.get<string>('AWS_REGION') ||
+      'us-east-2';
+    const accessKeyId =
+      storageConfig?.accessKeyId ||
+      this.config.get<string>('AWS_ACCESS_KEY_ID') ||
+      '';
+    const secretAccessKey =
+      storageConfig?.secretAccessKey ||
+      this.config.get<string>('AWS_SECRET_ACCESS_KEY') ||
+      '';
     const forcePathStyle =
-      this.config.get<string>('STORAGE_FORCE_PATH_STYLE') !== 'false';
+      storageConfig?.forcePathStyle !== undefined
+        ? storageConfig.forcePathStyle
+        : this.config.get<string>('STORAGE_FORCE_PATH_STYLE') !== 'false';
 
     this.client = new S3Client({
       region,
@@ -269,7 +296,7 @@ export class StorageService implements OnModuleInit {
   generateKey(folder: string, originalName: string): string {
     const ext = originalName.split('.').pop()?.toLowerCase() ?? 'bin';
     const timestamp = Date.now();
-    const random = Math.random().toString(36).slice(2, 8);
+    const random = crypto.randomBytes(6).toString('hex');
     return `${folder}/${timestamp}-${random}.${ext}`;
   }
 }

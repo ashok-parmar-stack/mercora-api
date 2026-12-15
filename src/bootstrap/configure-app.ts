@@ -30,6 +30,9 @@ export function configureApp(app: INestApplication): void {
     if (expressApp && typeof expressApp.disable === 'function') {
       expressApp.disable('x-powered-by');
     }
+    if (expressApp && typeof expressApp.set === 'function') {
+      expressApp.set('trust proxy', 1);
+    }
     if (expressApp && typeof expressApp.use === 'function') {
       expressApp.use(requestIdMiddleware);
       expressApp.use(securityHeadersMiddleware);
@@ -40,12 +43,16 @@ export function configureApp(app: INestApplication): void {
   }
 
   const configService = app.get(ConfigService);
+  const nodeEnv = configService.get<string>('nodeEnv') || 'development';
+  const isProdLike = nodeEnv === 'production' || nodeEnv === 'staging';
   const appName = configService.get<string>('appName') || 'Mercora B2B Platform API';
   const appDescription =
     configService.get<string>('appDescription') ||
     'NestJS + TypeORM + Elasticsearch B2B Platform Engine';
   const appVersion = configService.get<string>('appVersion') || '1.0.0';
-  const swaggerEnabled = configService.get<boolean>('swagger.enabled') ?? true;
+  const configuredSwagger = configService.get<boolean>('swagger.enabled');
+  const swaggerEnabled =
+    configuredSwagger !== undefined ? configuredSwagger === true : !isProdLike;
   const swaggerPath = configService.get<string>('swagger.path') || 'api/docs';
 
   // 2. Global Validation Pipe with Nexie-style flattened error formatting
@@ -85,11 +92,16 @@ export function configureApp(app: INestApplication): void {
 
   // 4. CORS configuration: explicit origin allowlist (never wildcard + credentials in production)
   const configuredCors = (configService.get<string>('corsOrigin') || '').trim();
-  const isProd = configService.get<string>('nodeEnv') === 'production';
   const explicitOrigins = configuredCors
     .split(',')
     .map((s: string) => s.trim())
     .filter((s: string) => Boolean(s) && s !== '*');
+
+  if (isProdLike && (configuredCors.includes('*') || explicitOrigins.length === 0)) {
+    throw new Error(
+      `[Security Config] CORS_ORIGIN must specify explicit origin URLs (never "*" or empty) in ${nodeEnv}.`,
+    );
+  }
 
   const devDefaultOrigins = [
     'http://localhost:9000',
@@ -99,7 +111,7 @@ export function configureApp(app: INestApplication): void {
   ];
 
   const allowedOrigins =
-    explicitOrigins.length > 0 ? explicitOrigins : isProd ? [] : devDefaultOrigins;
+    explicitOrigins.length > 0 ? explicitOrigins : devDefaultOrigins;
 
   app.enableCors({
     origin: (origin, callback) => {

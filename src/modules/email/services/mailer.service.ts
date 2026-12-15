@@ -43,8 +43,10 @@ export class MailerService {
     const mailConfig = this.configService.get('mail');
     const from = mailConfig?.from || 'Mercora <no-reply@mercora.com>';
 
-    // Always log clean preview in development/devMode
-    if (mailConfig?.devMode) {
+    const isProduction = this.configService.get<string>('nodeEnv') === 'production';
+
+    // Never log dev email previews (containing raw auth/reset links) in production
+    if (mailConfig?.devMode && !isProduction) {
       this.logDevEmailPreview(to, subject, html);
     }
 

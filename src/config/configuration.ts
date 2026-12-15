@@ -1,17 +1,24 @@
 import * as crypto from 'crypto';
 import { EXTERNAL_APIS, ExternalApisConfig } from './external-apis.config';
+import { isPlaceholderSecret } from './env.validation';
 
 const ephemeralDevSecrets = new Map<string, string>();
 
+function isProductionLike(nodeEnv?: string): boolean {
+  return nodeEnv === 'production' || nodeEnv === 'staging';
+}
+
 function resolveJwtSecret(envKey: 'JWT_ACCESS_SECRET' | 'JWT_REFRESH_SECRET'): string {
   const configured = process.env[envKey]?.trim();
-  if (configured && configured.length >= 16) {
+  const prodLike = isProductionLike(process.env.NODE_ENV);
+
+  if (configured && configured.length >= 16 && (!prodLike || !isPlaceholderSecret(configured))) {
     return configured;
   }
 
-  if (process.env.NODE_ENV === 'production') {
+  if (prodLike) {
     throw new Error(
-      `[Security Config] Missing or weak ${envKey} in production environment (minimum 16 characters required).`,
+      `[Security Config] Missing, weak, or placeholder ${envKey} in ${process.env.NODE_ENV} environment (minimum 16 characters required).`,
     );
   }
 
@@ -101,7 +108,10 @@ export default (): AppConfig => ({
     database: process.env.DB_NAME || process.env.DB_DATABASE || 'mercora_db',
     sqlitePath: process.env.SQLITE_PATH || './mercora.sqlite',
     ssl: process.env.DB_SSL === 'true' || Boolean(process.env.DATABASE_URL?.includes('sslmode=require')),
-    synchronize: process.env.DB_SYNCHRONIZE === 'true',
+    synchronize:
+      isProductionLike(process.env.NODE_ENV)
+        ? false
+        : process.env.DB_SYNCHRONIZE === 'true',
     logging: process.env.DB_LOGGING === 'true',
   },
   elasticsearch: {
@@ -113,7 +123,7 @@ export default (): AppConfig => ({
   swagger: {
     enabled:
       process.env.SWAGGER_ENABLED === 'true' ||
-      (process.env.SWAGGER_ENABLED !== 'false' && process.env.NODE_ENV !== 'production'),
+      (process.env.SWAGGER_ENABLED !== 'false' && !isProductionLike(process.env.NODE_ENV)),
     path: process.env.SWAGGER_PATH || 'api/docs',
   },
   auth: {
@@ -122,7 +132,9 @@ export default (): AppConfig => ({
     accessTokenExpiresIn: process.env.ACCESS_TOKEN_EXPIRES_IN || '15m',
     refreshTokenExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || '30d',
     sessionInactivityHours: parseInt(process.env.SESSION_INACTIVITY_HOURS || '168', 10), // 7 days default
-    frontendUrl: process.env.FRONTEND_URL || 'http://localhost:9000',
+    frontendUrl: isProductionLike(process.env.NODE_ENV)
+      ? (process.env.FRONTEND_URL || '').trim()
+      : (process.env.FRONTEND_URL || 'http://localhost:9000').trim(),
   },
   mail: {
     host: process.env.SMTP_HOST || 'smtp.ethereal.email',
@@ -131,7 +143,9 @@ export default (): AppConfig => ({
     pass: process.env.SMTP_PASS || '',
     from: process.env.MAIL_FROM || 'Mercora Support <no-reply@mercora.com>',
     secure: process.env.SMTP_SECURE === 'true',
-    devMode: process.env.MAIL_DEV_MODE !== 'false',
+    devMode: isProductionLike(process.env.NODE_ENV)
+      ? process.env.MAIL_DEV_MODE === 'true'
+      : process.env.MAIL_DEV_MODE !== 'false',
     defaultCurrency: process.env.DEFAULT_CURRENCY || 'INR',
     defaultCurrencySymbol: process.env.DEFAULT_CURRENCY_SYMBOL || '₹',
   },
